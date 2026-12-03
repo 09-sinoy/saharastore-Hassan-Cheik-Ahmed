@@ -1,3 +1,4 @@
+
 name: Deploy
 
 on:
@@ -12,24 +13,38 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
-    steps:
-      - uses: actions/checkout@v6
+      url: ${{ steps.deployment.outputs.page_url }}
 
-      - uses: actions/setup-node@v7
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-      - run: npm run build
+      - name: Build project
+        run: npm run build
 
-      - uses: actions/configure-pages@v5
+      - name: Check dist folder
+        run: ls -la dist
 
-      - uses: actions/upload-pages-artifact@v4
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: ./dist
 
-      - uses: actions/deploy-pages@v4
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
